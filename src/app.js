@@ -1,5 +1,6 @@
 import {
-  dayCount, total, toUSD, sortStops, removeStop, addStop, addExpense, removeExpense, formatPKR, formatUSD,
+  dayCount, total, toUSD, sortStops, removeStop, addStop, addExpense, removeExpense,
+  formatPKR, formatUSD, normalizeMembers, perPerson,
 } from './trip.js';
 import { getRate } from './rates.js';
 import { getUserId } from './user.js';
@@ -9,6 +10,7 @@ const SAMPLE = {
   name: 'Lahore → Hunza',
   start: '2026-12-26',
   end: '2027-01-02',
+  members: 1,
   stops: [
     { name: 'Karimabad, Hunza', date: '2026-12-28' },
     { name: 'Lahore', date: '2026-12-26' },
@@ -46,6 +48,10 @@ let rate = null;
 
 function render() {
   const sum = total(trip.expenses);
+  const sumUsd = toUSD(sum, rate);
+  const members = normalizeMembers(trip.members);
+  const sharePkr = perPerson(sum, members);
+  const shareUsd = perPerson(sumUsd, members);
   const shown = sortStops(trip.stops);
   $('#app').innerHTML = `
     <section class="card">
@@ -58,7 +64,17 @@ function render() {
         <label>From <input type="date" id="start" value="${trip.start}"></label>
         <label>To <input type="date" id="end" value="${trip.end}"></label>
       </div>
-      <p class="days"><strong>${dayCount(trip.start, trip.end)}</strong> days</p>
+      <div class="trip-meta">
+        <p class="days"><strong>${dayCount(trip.start, trip.end)}</strong> days</p>
+        <div class="members">
+          <label for="members">Members</label>
+          <div class="stepper">
+            <button type="button" class="step" id="members-dec" aria-label="Decrease members" ${members <= 1 ? 'disabled' : ''}>−</button>
+            <input id="members" type="number" inputmode="numeric" min="1" step="1" value="${members}" aria-label="Number of members">
+            <button type="button" class="step" id="members-inc" aria-label="Increase members">+</button>
+          </div>
+        </div>
+      </div>
     </section>
 
     <section class="card">
@@ -95,7 +111,9 @@ function render() {
       </form>
       <div class="totals">
         <p>Total <strong>${formatPKR(sum)}</strong></p>
-        <p>About <strong>${formatUSD(toUSD(sum, rate))}</strong></p>
+        <p>About <strong>${formatUSD(sumUsd)}</strong></p>
+        <p>Per person (${members}) <strong>${formatPKR(sharePkr)}</strong></p>
+        <p class="muted">Per person (USD) <span>${formatUSD(shareUsd)}</span></p>
         <p class="muted">1 USD = Rs ${rate.toFixed(0)}</p>
       </div>
     </section>`;
@@ -128,6 +146,18 @@ function bind() {
     e.preventDefault();
     const f = new FormData(e.target);
     trip.expenses = addExpense(trip.expenses, { label: f.get('label'), amount: f.get('amount') });
+    save(); render();
+  };
+  $('#members-dec').onclick = () => {
+    trip.members = normalizeMembers(normalizeMembers(trip.members) - 1);
+    save(); render();
+  };
+  $('#members-inc').onclick = () => {
+    trip.members = normalizeMembers(normalizeMembers(trip.members) + 1);
+    save(); render();
+  };
+  $('#members').onchange = (e) => {
+    trip.members = normalizeMembers(e.target.value);
     save(); render();
   };
 }

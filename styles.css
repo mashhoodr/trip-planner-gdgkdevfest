@@ -75,8 +75,15 @@ a { color: inherit; }
 .pencil { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 1.1rem; pointer-events: none; }
 .dates { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 8px; }
 .dates label { flex: 1 1 140px; font-size: .85rem; color: var(--muted); }
-.days { font-size: 1.05rem; margin: 14px 0 0; }
+.trip-meta { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 14px; }
+.days { font-size: 1.05rem; margin: 0; }
 .days strong { font-size: 2rem; line-height: 1; margin-right: 4px; }
+.members { display: flex; flex-direction: column; gap: 4px; }
+.members label { font-size: .85rem; color: var(--muted); }
+.stepper { display: flex; align-items: center; gap: 6px; }
+.stepper input { width: 56px; text-align: center; padding: 8px; }
+.step { min-width: 44px; min-height: 44px; padding: 0; font-size: 1.2rem; line-height: 1; }
+.step:disabled { background: var(--line); color: var(--muted); cursor: default; }
 
 .list { list-style: none; margin: 0 0 12px; padding: 0; }
 .list li { display: flex; align-items: center; gap: 8px; padding: 10px 0; border-bottom: 1px solid var(--line); }

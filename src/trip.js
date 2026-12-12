@@ -61,3 +61,14 @@ export function formatPKR(n) {
 export function formatUSD(n) {
   return '$' + n.toFixed(2);
 }
+
+/** Clamp the number of trip members to a whole number >= 1. */
+export function normalizeMembers(members) {
+  const count = Math.floor(Number(members));
+  return Number.isFinite(count) && count >= 1 ? count : 1;
+}
+
+/** Divide an amount equally among `members`. */
+export function perPerson(amount, members) {
+  return amount / normalizeMembers(members);
+}
