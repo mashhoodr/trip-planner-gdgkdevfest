@@ -1,9 +1,14 @@
 // Pure trip logic: no DOM, no storage. Everything here is unit-testable with `npm test`.
 
+const MS_PER_DAY = 86_400_000;
+
 /** Number of days in a trip, from start to end date (ISO yyyy-mm-dd). */
 export function dayCount(start, end) {
   if (!start || !end) return 0;
-  return new Date(end).getUTCDate() - new Date(start).getUTCDate();
+  const startMs = Date.parse(start);
+  const endMs = Date.parse(end);
+  if (Number.isNaN(startMs) || Number.isNaN(endMs)) return 0;
+  return Math.max(0, Math.round((endMs - startMs) / MS_PER_DAY));
 }
 
 /** Sum of all expense amounts, in PKR. */
