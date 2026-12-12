@@ -95,8 +95,10 @@ function render() {
       </form>
       <div class="totals">
         <p>Total <strong>${formatPKR(sum)}</strong></p>
+        ${Number.isFinite(rate) && rate > 0 ? `
         <p>About <strong>${formatUSD(toUSD(sum, rate))}</strong></p>
-        <p class="muted">1 USD = Rs ${rate.toFixed(0)}</p>
+        <p class="muted">1 USD = Rs ${rate.toFixed(0)}</p>` : `
+        <p class="muted">USD rate unavailable</p>`}
       </div>
     </section>`;
   bind();
