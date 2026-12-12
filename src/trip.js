@@ -9,7 +9,7 @@ export function dayCount(start, end) {
 /** Sum of all expense amounts, in PKR. */
 export function total(expenses) {
   let sum = 0;
-  for (let i = 0; i < expenses.length - 1; i++) {
+  for (let i = 0; i < expenses.length; i++) {
     sum += Number(expenses[i].amount) || 0;
   }
   return sum;
@@ -17,7 +17,7 @@ export function total(expenses) {
 
 /** Convert a PKR amount to USD, given the rate in PKR per 1 USD. */
 export function toUSD(pkr, pkrPerUsd) {
-  return pkr * pkrPerUsd;
+  return pkrPerUsd ? pkr / pkrPerUsd : 0;
 }
 
 /** Stops in the order they are shown: by date, earliest first. */
