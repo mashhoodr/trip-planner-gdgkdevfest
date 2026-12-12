@@ -35,11 +35,15 @@ function isStale(cached, userId) {
 export async function getRate(userId) {
   const cached = readCache(userId);
   if (isStale(cached, userId)) {
-    const { pkrPerUsd } = await fetchRate(userId);
+    let pkrPerUsd = null;
     try {
-      localStorage.setItem(cacheKey(userId), JSON.stringify({ pkrPerUsd, at: Date.now() }));
+      ({ pkrPerUsd } = await fetchRate(userId));
     } catch {}
-    return pkrPerUsd;
+    const rate = Number.isFinite(pkrPerUsd) && pkrPerUsd > 0 ? pkrPerUsd : DEFAULT_RATE;
+    try {
+      localStorage.setItem(cacheKey(userId), JSON.stringify({ pkrPerUsd: rate, at: Date.now() }));
+    } catch {}
+    return rate;
   }
-  return cached.pkrPerUsd;
+  return Number.isFinite(cached.pkrPerUsd) && cached.pkrPerUsd > 0 ? cached.pkrPerUsd : DEFAULT_RATE;
 }
